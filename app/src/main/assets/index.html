@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Minha Chocadeira</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,"Trebuchet MS",Arial,sans-serif;color:#3b2a1a;font-size:17px;
+  background-color:#f6ecd3;
+  background-image:repeating-linear-gradient(115deg,rgba(201,160,80,.10) 0,rgba(201,160,80,.10) 2px,transparent 2px,transparent 14px),
+                   repeating-linear-gradient(65deg,rgba(160,110,40,.07) 0,rgba(160,110,40,.07) 1px,transparent 1px,transparent 11px);}
+header{position:relative;padding:10px 14px 22px;display:flex;align-items:center;justify-content:space-between;color:#fff8e6;
+  background-color:#7a4a22;
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0,rgba(0,0,0,.13) 2px,transparent 2px,transparent 26px),
+                   repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0,rgba(255,255,255,.04) 3px,transparent 3px,transparent 9px);
+  border-bottom:4px solid #4e2e13}
+header .marca{display:flex;align-items:center}
+header h1{margin:0 0 0 10px;font-size:25px;letter-spacing:.5px;text-shadow:2px 2px 0 #4e2e13;font-family:Georgia,"Times New Roman",serif}
+header h1 small{display:block;font-size:13px;font-family:Roboto,Arial,sans-serif;letter-spacing:1px;color:#f5d27a;text-shadow:none}
+#hojeTxt{background:#f5d27a;color:#5a3512;padding:6px 12px;border-radius:14px;font-weight:bold;font-size:14px;border:2px solid #4e2e13}
+.cerca{position:absolute;left:0;right:0;bottom:-4px;height:18px;
+  background-image:linear-gradient(#e9d8b0,#e9d8b0),repeating-linear-gradient(90deg,#e9d8b0 0,#e9d8b0 12px,transparent 12px,transparent 34px);
+  background-size:100% 4px,100% 18px;background-position:0 7px,0 0;background-repeat:no-repeat;opacity:.9}
+nav{display:flex;background:#a63d2a;border-bottom:3px solid #6f2618;overflow-x:auto}
+nav button{flex:1;border:0;background:transparent;color:#ffe9c7;padding:13px 4px;font-size:15px;font-weight:bold;white-space:nowrap;min-width:92px}
+nav button .ic{display:block;font-size:20px;line-height:22px}
+nav button.on{background:#f6ecd3;color:#6f2618;border-radius:10px 10px 0 0}
+main{padding:14px 12px 30px;max-width:1000px;margin:0 auto}
+.card{background:#fffaf0;border-radius:14px;padding:14px;margin-bottom:14px;border:2px solid #d9b77a;box-shadow:0 3px 0 #c79a55}
+.card h2{margin:0 0 8px;font-size:20px;color:#6f2618;font-family:Georgia,"Times New Roman",serif}
+.card h3{margin:0 0 6px;font-size:17px;color:#6f2618}
+.muted{color:#86705a;font-size:14px}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:bold;background:#a63d2a;color:#fff;margin:4px 4px 4px 0;box-shadow:0 3px 0 #6f2618}
+.btn:active{box-shadow:none;position:relative;top:3px}
+.btn.sec{background:#f5d27a;color:#5a3512;box-shadow:0 3px 0 #c99a2e}
+.btn.red{background:#7d2a1f;box-shadow:0 3px 0 #4a160f}
+.btn.green{background:#5a8a3a;box-shadow:0 3px 0 #3b6024}
+.btn.big{width:100%;padding:16px;font-size:18px;margin:0 0 10px}
+label{display:block;margin:10px 0 4px;font-weight:bold;font-size:15px;color:#5a3512}
+input,select,textarea{width:100%;padding:11px;font-size:17px;border:2px solid #d9b77a;border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#a63d2a}
+.row{display:flex;flex-wrap:wrap;margin:0 -5px}
+.row>div{flex:1;min-width:140px;margin:0 5px}
+.bar{height:16px;background:#efe1c2;border-radius:8px;overflow:hidden;margin:8px 0;border:1px solid #d9b77a}
+.bar i{display:block;height:100%;background-color:#e8a93a;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0,rgba(255,255,255,.25) 6px,transparent 6px,transparent 12px)}
+.tag{display:inline-block;padding:4px 10px;border-radius:12px;font-size:13px;font-weight:bold;background:#efe1c2;color:#5a3512;margin:2px 4px 2px 0}
+.tag.hoje{background:#e8a93a;color:#fff}
+.tag.feito{background:#d6e8c6;color:#2f5a1c}
+.tag.atras{background:#f2c4b8;color:#7d2a1f}
+.etapas{list-style:none;padding:0;margin:8px 0}
+.etapas li{padding:8px 0;border-bottom:1px dashed #e2cc9e;display:flex;justify-content:space-between}
+.tarefa{border-left:7px solid #e8a93a;padding:10px 12px;background:#fff3d6;margin:8px 0;border-radius:8px}
+.tarefa.prox{border-left-color:#d9b77a;background:#fffaf0}
+.num{font-size:27px;font-weight:bold;color:#6f2618;font-family:Georgia,"Times New Roman",serif}
+.grid{display:flex;flex-wrap:wrap;margin:0 -5px}
+.grid .card{flex:1;min-width:150px;text-align:center;margin:0 5px 14px}
+.grid .card .ic{font-size:26px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px dashed #e2cc9e;text-align:left}
+th{color:#6f2618}
+.hidden{display:none}
+.pos{color:#3b6024}.neg{color:#a63d2a}
+.sub{font-size:18px;margin:18px 4px 8px;color:#6f2618;font-family:Georgia,"Times New Roman",serif}
+#modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(60,35,15,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px}
+#modal .card{width:100%;max-width:580px}
+#dlg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(60,35,15,.6);display:none;align-items:center;justify-content:center;padding:20px 10px;z-index:10}
+#dlg .card{width:100%;max-width:480px}
+.mascote{display:flex;align-items:flex-end;margin-bottom:14px}
+.mascote svg{flex:0 0 auto}
+.balao{position:relative;flex:1;background:#fff;border:3px solid #5a3512;border-radius:18px;padding:12px 14px;margin:0 0 30px 12px;font-size:17px;line-height:1.35}
+.balao:before{content:"";position:absolute;left:-16px;bottom:16px;border-width:10px 16px 10px 0;border-style:solid;border-color:transparent #5a3512 transparent transparent}
+.balao:after{content:"";position:absolute;left:-11px;bottom:18px;border-width:8px 12px 8px 0;border-style:solid;border-color:transparent #fff transparent transparent}
+.balao b{color:#a63d2a}
+.pula{-webkit-animation:pula 2.4s ease-in-out infinite;animation:pula 2.4s ease-in-out infinite}
+@-webkit-keyframes pula{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(-6px)}}
+@keyframes pula{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.vazio{text-align:center}
+</style>
+
+</head>
+<body>
+<header><div class="marca"><span id="logo"></span><h1>Minha Chocadeira<small>SÍTIO · CRIAÇÃO · CONTAS</small></h1></div><span id="hojeTxt"></span><div class="cerca"></div></header>
+<nav>
+  <button data-t="hoje" class="on"><span class="ic">🏡</span>Hoje</button>
+  <button data-t="lotes"><span class="ic">🥚</span>Chocando</button>
+  <button data-t="pintos"><span class="ic">🐣</span>Pintinhos</button>
+  <button data-t="vendas"><span class="ic">💰</span>Vendas</button>
+  <button data-t="gastos"><span class="ic">🌾</span>Gastos</button>
+  <button data-t="mais"><span class="ic">📒</span>Resumo</button>
+</nav>
+<main>
+  <section id="t-hoje"></section>
+  <section id="t-lotes" class="hidden"></section>
+  <section id="t-pintos" class="hidden"></section>
+  <section id="t-vendas" class="hidden"></section>
+  <section id="t-gastos" class="hidden"></section>
+  <section id="t-mais" class="hidden"></section>
+</main>
+<div id="modal"><div class="card" id="modalBox"></div></div>
+<div id="dlg"><div class="card" id="dlgBox"></div></div>
+
+<script>
+// Tempo de incubação (dias) por espécie. Ovoscopia em ~1/3 e ~2/3 do período.
+var ESPECIES = {
+  "Galinha": {dias:21, ovo:[7,14]},
+  "Codorna": {dias:17, ovo:[5,11]},
+  "Pato": {dias:28, ovo:[7,18]},
+  "Pato-do-mato": {dias:35, ovo:[10,24]},
+  "Peru": {dias:28, ovo:[7,18]},
+  "Ganso": {dias:30, ovo:[8,20]},
+  "Galinha-d'angola": {dias:27, ovo:[7,17]},
+  "Pavão": {dias:28, ovo:[7,18]},
+  "Outro": {dias:21, ovo:[7,14]}
+};
+var DIA_LIGA_ROLAGEM = 2;   // liga a rolagem 48h depois de colocar
+var DIAS_ANTES_PARAR = 3;   // para a rolagem 3 dias antes de nascer
+var CHAVE = "minhaChocadeira_v1";
+var db = {lotes:[], gastos:[], pintos:[], vendas:[]};
+// Tipos de gasto. Os de INVESTIMENTO ficam separados dos gastos do dia a dia.
+var TIPOS_DIA = ["Ração","Energia","Ovos comprados","Pintinhos comprados","Remédio / vacina","Material","Outro"];
+var TIPOS_INV = ["Ferramenta","Equipamento / chocadeira","Construção / galinheiro","Outro investimento"];
+function ehInvest(t){ return TIPOS_INV.indexOf(t)>=0; }
+
+function carregar(){
+  try{ var s = localStorage.getItem(CHAVE); if(s){ db = JSON.parse(s); } }catch(e){}
+  if(!db.lotes) db.lotes=[]; if(!db.gastos) db.gastos=[]; if(!db.pintos) db.pintos=[]; if(!db.vendas) db.vendas=[];
+}
+function fin(){
+  var f={vendas:0, dia:0, inv:0, mesVendas:0, mesDia:0, racao:0, kg:0, mes:hojeISO().slice(0,7)};
+  db.vendas.forEach(function(v){ var x=+v.valor||0; f.vendas+=x; if(v.data.slice(0,7)===f.mes) f.mesVendas+=x; });
+  db.gastos.forEach(function(g){ var x=+g.valor||0;
+    if(ehInvest(g.tipo)) f.inv+=x; else { f.dia+=x; if(g.data.slice(0,7)===f.mes) f.mesDia+=x; }
+    if(g.tipo==="Ração"){ f.racao+=x; f.kg+= +g.kg||0; } });
+  f.lucro=f.vendas-f.dia; f.mesLucro=f.mesVendas-f.mesDia; f.final=f.lucro-f.inv;
+  return f;
+}
+function cor(v){ return v>=0?"pos":"neg"; }
+function salvar(){
+  try{ localStorage.setItem(CHAVE, JSON.stringify(db)); }catch(e){ aviso("Não consegui salvar. Faça um backup na aba Mais."); }
+}
+function id(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function hojeISO(){ var d=new Date(); return iso(d); }
+function iso(d){ var m=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd; }
+function parse(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function somaDias(s,n){ var d=parse(s); d.setDate(d.getDate()+n); return iso(d); }
+function difDias(a,b){ return Math.round((parse(b)-parse(a))/86400000); }
+function br(s){ if(!s) return "-"; var p=s.split("-"); return p[2]+"/"+p[1]+"/"+p[0]; }
+function semana(s){ return ["dom","seg","ter","qua","qui","sex","sáb"][parse(s).getDay()]; }
+function dinheiro(v){ v = +v||0; return "R$ "+v.toFixed(2).replace(".",","); }
+function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function $(s){ return document.querySelector(s); }
+
+function etapas(l){
+  var e = [
+    {k:"entrada", nome:"Colocou na chocadeira", dia:0},
+    {k:"rolagem", nome:"Ligar a rolagem", dia:DIA_LIGA_ROLAGEM},
+    {k:"ovo1", nome:"1ª ovoscopia (ver ovos)", dia:l.ovo1},
+    {k:"ovo2", nome:"2ª ovoscopia", dia:l.ovo2},
+    {k:"parar", nome:"Parar rolagem e subir umidade", dia:l.dias-DIAS_ANTES_PARAR},
+    {k:"nasc", nome:"Previsão de nascimento", dia:l.dias}
+  ];
+  for(var i=0;i<e.length;i++){ e[i].data = somaDias(l.entrada, e[i].dia); e[i].feito = !!(l.feitos && l.feitos[e[i].k]); }
+  return e;
+}
+function diaAtual(l){ return difDias(l.entrada, hojeISO()); }
+function gastoLote(l){ var t=0; for(var i=0;i<db.gastos.length;i++){ if(db.gastos[i].lote===l.id) t+= +db.gastos[i].valor||0; } return t; }
+
+// ---------- MASCOTE: Chiquinho, o pintinho de chapéu de palha ----------
+function mascote(t, feliz){
+  t=t||110;
+  var boca = feliz===false
+    ? '<path d="M53 73 q7 -5 14 0" stroke="#7a3a10" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : '<path d="M52 70 q8 8 16 0" stroke="#7a3a10" stroke-width="3" fill="#ff8f6b" stroke-linecap="round"/>';
+  return '<svg width="'+t+'" height="'+t+'" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'+
+    '<ellipse cx="60" cy="112" rx="34" ry="6" fill="#000" opacity=".15"/>'+
+    // pezinhos
+    '<path d="M48 100 l-6 10 M48 100 l0 11 M48 100 l6 10" stroke="#e07b1a" stroke-width="4" stroke-linecap="round"/>'+
+    '<path d="M72 100 l-6 10 M72 100 l0 11 M72 100 l6 10" stroke="#e07b1a" stroke-width="4" stroke-linecap="round"/>'+
+    // corpo
+    '<ellipse cx="60" cy="70" rx="38" ry="36" fill="#ffd23f" stroke="#c98d00" stroke-width="3"/>'+
+    '<ellipse cx="60" cy="84" rx="22" ry="16" fill="#ffe680"/>'+
+    // asinhas
+    '<path d="M24 70 q-14 4 -8 20 q10 -2 14 -12z" fill="#ffc21a" stroke="#c98d00" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M96 70 q14 4 8 20 q-10 -2 -14 -12z" fill="#ffc21a" stroke="#c98d00" stroke-width="3" stroke-linejoin="round"/>'+
+    // bochechas
+    '<circle cx="38" cy="66" r="6" fill="#ff9e7a" opacity=".7"/><circle cx="82" cy="66" r="6" fill="#ff9e7a" opacity=".7"/>'+
+    // olhos
+    '<circle cx="47" cy="55" r="7" fill="#3b2a1a"/><circle cx="73" cy="55" r="7" fill="#3b2a1a"/>'+
+    '<circle cx="49" cy="52" r="2.5" fill="#fff"/><circle cx="75" cy="52" r="2.5" fill="#fff"/>'+
+    // bico
+    '<path d="M53 61 l7 -5 l7 5 l-7 6z" fill="#ff9d1c" stroke="#c96a00" stroke-width="2" stroke-linejoin="round"/>'+
+    boca+
+    // chapéu de palha
+    '<ellipse cx="60" cy="34" rx="46" ry="9" fill="#e9c46a" stroke="#a87a1e" stroke-width="3"/>'+
+    '<path d="M36 34 q2 -24 24 -24 q22 0 24 24z" fill="#f1d27a" stroke="#a87a1e" stroke-width="3"/>'+
+    '<path d="M38 28 q22 6 44 0 l0 6 q-22 6 -44 0z" fill="#a63d2a"/>'+
+    '<path d="M44 20 l32 0 M42 26 l36 0" stroke="#c9a04a" stroke-width="1.5"/>'+
+    '<path d="M16 36 l-6 2 M104 36 l6 2" stroke="#a87a1e" stroke-width="2"/>'+
+    // pena do topete saindo do chapéu
+    '<path d="M60 10 q-4 -8 2 -10 q2 6 -2 10z" fill="#ffd23f" stroke="#c98d00" stroke-width="2"/>'+
+    '</svg>';
+}
+function saudacao(){ var h=new Date().getHours(); return h<12?"Bom dia":(h<18?"Boa tarde":"Boa noite"); }
+function balao(txt, feliz){
+  return '<div class="mascote"><div class="pula">'+mascote(110, feliz)+'</div><div class="balao">'+txt+'</div></div>';
+}
+
+// ---------- HOJE ----------
+function telaHoje(){
+  var h = hojeISO(), hoje=[], prox=[], atras=[];
+  var ativos = db.lotes.filter(function(l){return !l.fim;});
+  ativos.forEach(function(l){
+    etapas(l).forEach(function(e){
+      if(e.k==="entrada"||e.feito) return;
+      var d = difDias(h, e.data);
+      var item = {l:l, e:e, d:d};
+      if(d===0) hoje.push(item); else if(d<0) atras.push(item); else if(d<=7) prox.push(item);
+    });
+  });
+  prox.sort(function(a,b){return a.d-b.d;});
+  var html = "", fala;
+  if(atras.length) fala=saudacao()+"! Opa, tem <b>"+atras.length+" coisa(s) atrasada(s)</b>. Bora resolver?";
+  else if(hoje.length) fala=saudacao()+"! Hoje tem <b>"+hoje[0].e.nome.toLowerCase()+"</b> no "+esc(hoje[0].l.nome)+(hoje.length>1?" e mais "+(hoje.length-1)+" tarefa(s)":"")+".";
+  else if(ativos.length && prox.length) fala=saudacao()+"! Tudo em dia por aqui. 😊 Próxima tarefa: <b>"+prox[0].e.nome.toLowerCase()+"</b> "+(prox[0].d===1?"amanhã":"em "+prox[0].d+" dias")+".";
+  else if(ativos.length) fala=saudacao()+"! Tudo em dia. Só ficar de olho na <b>temperatura</b> e na <b>água</b> da chocadeira.";
+  else fala=saudacao()+"! Eu sou o <b>Chiquinho</b> 🐥. A chocadeira está vazia. Vamos botar ovo pra chocar?";
+  html += balao(fala, !atras.length);
+  html += '<div class="grid">'+
+    '<div class="card"><div class="ic">🥚</div><div class="num">'+ativos.length+'</div><div class="muted">lotes chocando</div></div>'+
+    '<div class="card"><div class="ic">🔆</div><div class="num">'+ativos.reduce(function(s,l){return s+(+l.qtd||0)-(l.removidos||0);},0)+'</div><div class="muted">ovos na chocadeira</div></div>'+
+    '<div class="card"><div class="ic">🐣</div><div class="num">'+db.pintos.reduce(function(s,p){return s+Math.max(0,restaP(p));},0)+'</div><div class="muted">pintinhos</div></div>'+
+    '<div class="card"><div class="ic">💰</div><div class="num '+cor(fin().mesLucro)+'">'+dinheiro(fin().mesLucro)+'</div><div class="muted">lucro do mês</div></div>'+
+    '</div>';
+  function bloco(t,lista,cls){
+    if(!lista.length) return "";
+    var s='<div class="card"><h2>'+t+'</h2>';
+    lista.forEach(function(it){
+      var quando = it.d===0?"hoje":(it.d<0?("atrasado "+(-it.d)+" dia(s)"):("em "+it.d+" dia(s) — "+semana(it.e.data)+" "+br(it.e.data)));
+      s+='<div class="tarefa '+cls+'"><b>'+esc(it.e.nome)+'</b><br><span class="muted">'+esc(it.l.nome)+' · '+esc(it.l.especie)+' · '+quando+'</span><br>'+
+         '<button class="btn green" onclick="marcar(\''+it.l.id+'\',\''+it.e.k+'\')">✔ Feito</button>'+
+         (it.e.k.indexOf("ovo")===0?'<button class="btn sec" onclick="formOvo(\''+it.l.id+'\')">Anotar resultado</button>':'')+
+         (it.e.k==="nasc"?'<button class="btn sec" onclick="formFim(\''+it.l.id+'\')">Anotar nascimentos</button>':'')+
+         '</div>';
+    });
+    return s+'</div>';
+  }
+  html += bloco("⚠️ Atrasado", atras, "");
+  html += bloco("📌 Fazer hoje", hoje, "");
+  html += bloco("📅 Próximos 7 dias", prox, "prox");
+  if(!ativos.length) html += '<div class="card vazio"><h2>Nenhum ovo chocando</h2><p class="muted">Quando colocar ovos na chocadeira, cadastre aqui.</p><button class="btn big" onclick="formLote()">🥚 Colocar ovos pra chocar</button></div>';
+  else if(!hoje.length && !atras.length) html += '<div class="card"><b>Nada para fazer hoje.</b> <span class="muted">Só conferir temperatura e água.</span></div>';
+  $("#t-hoje").innerHTML = html;
+}
+
+// ---------- LOTES ----------
+function telaLotes(){
+  var html = '<button class="btn big" onclick="formLote()">🥚 + Colocar ovos pra chocar</button>';
+  var ativos = db.lotes.filter(function(l){return !l.fim;}), fin = db.lotes.filter(function(l){return l.fim;});
+  ativos.sort(function(a,b){return a.entrada<b.entrada?-1:1;});
+  ativos.forEach(function(l){ html += cartaoLote(l); });
+  if(fin.length){
+    html += '<h2 style="margin:18px 4px 8px">Lotes finalizados</h2>';
+    fin.sort(function(a,b){return a.fim<b.fim?1:-1;});
+    fin.forEach(function(l){ html += cartaoLote(l); });
+  }
+  $("#t-lotes").innerHTML = html;
+}
+function cartaoLote(l){
+  var d = diaAtual(l), pct = Math.max(0,Math.min(100, d/l.dias*100));
+  var s = '<div class="card"><h2>'+esc(l.nome)+'</h2>';
+  s += '<div class="muted">'+esc(l.especie)+(l.raca?' · '+esc(l.raca):'')+' · '+l.qtd+' ovos · colocou '+br(l.entrada)+'</div>';
+  if(!l.fim){
+    s += '<div class="bar"><i style="width:'+pct+'%"></i></div>';
+    s += '<b>Dia '+Math.max(0,d)+' de '+l.dias+'</b>'+(d<l.dias?' <span class="muted">(faltam '+(l.dias-d)+')</span>':'');
+    s += '<ul class="etapas">';
+    etapas(l).forEach(function(e){
+      var dd = difDias(hojeISO(), e.data), tag;
+      if(e.k==="entrada"||e.feito) tag='<span class="tag feito">feito</span>';
+      else if(dd===0) tag='<span class="tag hoje">HOJE</span>';
+      else if(dd<0) tag='<span class="tag atras">atrasado</span>';
+      else tag='<span class="tag">em '+dd+'d</span>';
+      s += '<li><span>Dia '+e.dia+' · '+esc(e.nome)+'<br><span class="muted">'+semana(e.data)+' '+br(e.data)+'</span></span>'+tag+'</li>';
+    });
+    s += '</ul>';
+  } else {
+    var nasc = +l.nascidos||0, qtd = +l.qtd||0;
+    s += '<p><b>Finalizado em '+br(l.fim)+'</b> · Nasceram <b>'+nasc+'</b> de '+qtd+' ('+(qtd?Math.round(nasc/qtd*100):0)+'%)</p>';
+  }
+  if(l.ovos && l.ovos.length){
+    s += '<div class="muted">Ovoscopias: '+l.ovos.map(function(o){return br(o.data)+': '+o.ferteis+' férteis, '+o.claros+' claros, '+o.mortos+' parados';}).join(" | ")+'</div>';
+  }
+  var g = gastoLote(l); if(g) s += '<div class="muted">Gastos ligados a este lote: '+dinheiro(g)+'</div>';
+  if(l.obs) s += '<div class="muted">Obs: '+esc(l.obs)+'</div>';
+  s += '<div style="margin-top:8px">';
+  if(!l.fim){
+    s += '<button class="btn sec" onclick="formOvo(\''+l.id+'\')">Ovoscopia</button>'+
+         '<button class="btn green" onclick="formFim(\''+l.id+'\')">Finalizar ninhada</button>';
+  }
+  s += '<button class="btn sec" onclick="formLote(\''+l.id+'\')">Editar</button>'+
+       '<button class="btn red" onclick="apagarLote(\''+l.id+'\')">Apagar</button></div></div>';
+  return s;
+}
+function acha(idl){ for(var i=0;i<db.lotes.length;i++) if(db.lotes[i].id===idl) return db.lotes[i]; return null; }
+
+function formLote(idl){
+  var l = idl?acha(idl):null;
+  var opts = Object.keys(ESPECIES).map(function(k){return '<option'+((l&&l.especie===k)?' selected':'')+'>'+esc(k)+'</option>';}).join("");
+  abrir('<h2>'+(l?'Editar lote':'Novo lote')+'</h2>'+
+    '<label>Nome do lote</label><input id="fNome" value="'+esc(l?l.nome:"Lote "+(db.lotes.length+1))+'">'+
+    '<div class="row"><div><label>Espécie</label><select id="fEsp" onchange="mudaEsp()">'+opts+'</select></div>'+
+    '<div><label>Raça / tipo</label><input id="fRaca" placeholder="ex: caipira, Índio Gigante" value="'+esc(l?l.raca:"")+'"></div></div>'+
+    '<div class="row"><div><label>Quantos ovos</label><input id="fQtd" type="number" inputmode="numeric" value="'+(l?l.qtd:"")+'"></div>'+
+    '<div><label>Data que colocou</label><input id="fData" type="date" value="'+(l?l.entrada:hojeISO())+'"></div></div>'+
+    '<div class="row"><div><label>Dias para nascer</label><input id="fDias" type="number" value="'+(l?l.dias:21)+'"></div>'+
+    '<div><label>1ª ovoscopia (dia)</label><input id="fO1" type="number" value="'+(l?l.ovo1:7)+'"></div>'+
+    '<div><label>2ª ovoscopia (dia)</label><input id="fO2" type="number" value="'+(l?l.ovo2:14)+'"></div></div>'+
+    '<label>Observação</label><textarea id="fObs" rows="2">'+esc(l?l.obs:"")+'</textarea>'+
+    '<button class="btn big" onclick="salvarLote(\''+(l?l.id:"")+'\')">Salvar</button>'+
+    '<button class="btn sec big" onclick="fechar()">Cancelar</button>');
+  if(!l) mudaEsp();
+}
+function mudaEsp(){
+  var e = ESPECIES[$("#fEsp").value];
+  $("#fDias").value = e.dias; $("#fO1").value = e.ovo[0]; $("#fO2").value = e.ovo[1];
+}
+function salvarLote(idl){
+  var qtd = parseInt($("#fQtd").value,10);
+  if(!qtd||qtd<1){ aviso("Coloque quantos ovos."); return; }
+  if(!$("#fData").value){ aviso("Coloque a data."); return; }
+  var l = idl?acha(idl):{id:id(), feitos:{}, ovos:[], removidos:0};
+  l.nome = $("#fNome").value||"Lote"; l.especie=$("#fEsp").value; l.raca=$("#fRaca").value;
+  l.qtd=qtd; l.entrada=$("#fData").value; l.dias=parseInt($("#fDias").value,10)||21;
+  l.ovo1=parseInt($("#fO1").value,10)||7; l.ovo2=parseInt($("#fO2").value,10)||14; l.obs=$("#fObs").value;
+  if(!idl) db.lotes.push(l);
+  salvar(); fechar(); tudo();
+}
+function apagarLote(idl){
+  perguntar("Apagar este lote? Não dá pra desfazer.", function(){
+  db.lotes = db.lotes.filter(function(l){return l.id!==idl;});
+  db.gastos.forEach(function(g){ if(g.lote===idl) g.lote=""; });
+  salvar(); tudo(); });
+}
+function marcar(idl,k){ var l=acha(idl); if(!l.feitos) l.feitos={}; l.feitos[k]=hojeISO(); salvar(); tudo(); }
+
+function formOvo(idl){
+  var l=acha(idl);
+  abrir('<h2>Ovoscopia — '+esc(l.nome)+'</h2><p class="muted">Conte os ovos olhando na luz.</p>'+
+    '<div class="row"><div><label>Férteis (com veias)</label><input id="oF" type="number" value="0"></div>'+
+    '<div><label>Claros (inférteis)</label><input id="oC" type="number" value="0"></div>'+
+    '<div><label>Parados / mortos</label><input id="oM" type="number" value="0"></div></div>'+
+    '<label><input id="oTira" type="checkbox" checked style="width:auto"> Tirei os claros e parados da chocadeira</label>'+
+    '<button class="btn big" onclick="salvarOvo(\''+idl+'\')">Salvar</button><button class="btn sec big" onclick="fechar()">Cancelar</button>');
+}
+function salvarOvo(idl){
+  var l=acha(idl), o={data:hojeISO(), ferteis:+$("#oF").value||0, claros:+$("#oC").value||0, mortos:+$("#oM").value||0};
+  if(!l.ovos) l.ovos=[]; l.ovos.push(o);
+  if($("#oTira").checked) l.removidos=(l.removidos||0)+o.claros+o.mortos;
+  if(!l.feitos) l.feitos={};
+  if(!l.feitos.ovo1) l.feitos.ovo1=o.data; else l.feitos.ovo2=o.data;
+  salvar(); fechar(); tudo();
+}
+function formFim(idl){
+  var l=acha(idl);
+  abrir('<h2>Finalizar ninhada — '+esc(l.nome)+'</h2>'+
+    '<label>Quantos nasceram?</label><input id="nN" type="number" value="0">'+
+    '<label>Data</label><input id="nD" type="date" value="'+hojeISO()+'">'+
+    '<label>Observação</label><textarea id="nO" rows="2"></textarea>'+
+    '<label><input id="nCria" type="checkbox" checked style="width:auto"> Criar um lote de pintinhos com os que nasceram</label>'+
+    '<button class="btn green big" onclick="salvarFim(\''+idl+'\')">Finalizar</button><button class="btn sec big" onclick="fechar()">Cancelar</button>');
+}
+function salvarFim(idl){
+  var l=acha(idl); l.nascidos=+$("#nN").value||0; l.fim=$("#nD").value||hojeISO();
+  if($("#nO").value) l.obs=(l.obs?l.obs+" | ":"")+$("#nO").value;
+  if(!l.feitos) l.feitos={}; l.feitos.nasc=l.fim;
+  if($("#nCria").checked && l.nascidos>0){
+    db.pintos.push({id:id(), nome:"Pintinhos do "+l.nome, especie:l.especie, raca:l.raca||"", qtd:l.nascidos, nasc:l.fim, mortes:0, obs:"", origem:l.id});
+  }
+  salvar(); fechar(); tudo();
+}
+
+// ---------- PINTINHOS ----------
+function achaP(idp){ for(var i=0;i<db.pintos.length;i++) if(db.pintos[i].id===idp) return db.pintos[i]; return null; }
+function vendidosP(p){ var t=0; db.vendas.forEach(function(v){ if(v.lote===p.id) t+= +v.qtd||0; }); return t; }
+function vendasP(p){ var t=0; db.vendas.forEach(function(v){ if(v.lote===p.id) t+= +v.valor||0; }); return t; }
+function restaP(p){ return (+p.qtd||0)-(+p.mortes||0)-vendidosP(p); }
+function idadeP(p){ return difDias(p.nasc, hojeISO()); }
+function telaPintos(){
+  var html='<button class="btn big" onclick="formPinto()">+ Novo lote de pintinhos</button>';
+  var ativos=db.pintos.filter(function(p){return restaP(p)>0;}), acab=db.pintos.filter(function(p){return restaP(p)<=0;});
+  var tot=ativos.reduce(function(s,p){return s+restaP(p);},0);
+  html+='<div class="grid"><div class="card"><div class="num">'+ativos.length+'</div><div class="muted">lotes de pintinhos</div></div>'+
+        '<div class="card"><div class="num">'+tot+'</div><div class="muted">pintinhos agora</div></div></div>';
+  ativos.sort(function(a,b){return a.nasc<b.nasc?1:-1;});
+  ativos.forEach(function(p){ html+=cartaoPinto(p); });
+  if(!db.pintos.length) html+=balao("Ainda não tem pintinho aqui. Quando uma ninhada nascer, eu crio o lote <b>sozinho</b>! Ou toque em <b>+ Novo lote de pintinhos</b>.");
+  if(acab.length){ html+='<h2 class="sub">Lotes encerrados (vendidos todos)</h2>'; acab.forEach(function(p){ html+=cartaoPinto(p); }); }
+  $("#t-pintos").innerHTML=html;
+}
+function cartaoPinto(p){
+  var d=idadeP(p), r=restaP(p), vend=vendidosP(p), rec=vendasP(p), gas=gastoLote(p), luc=rec-gas;
+  var s='<div class="card"><h2>'+esc(p.nome)+'</h2>';
+  s+='<div class="muted">'+esc(p.especie)+(p.raca?' · '+esc(p.raca):'')+' · nasceu '+br(p.nasc)+'</div>';
+  s+='<p style="margin:8px 0"><span class="num">'+Math.max(0,d)+'</span> <b>dias de vida</b></p>';
+  s+='<div><span class="tag">Começou com '+p.qtd+'</span><span class="tag">Tem agora: '+r+'</span>'+
+     (vend?'<span class="tag feito">Vendidos: '+vend+'</span>':'')+((+p.mortes)?'<span class="tag atras">Morreram: '+p.mortes+'</span>':'')+'</div>';
+  if(rec||gas) s+='<p class="muted" style="margin:8px 0 0">Vendas: '+dinheiro(rec)+' · Gastos ligados: '+dinheiro(gas)+' · <b class="'+cor(luc)+'">Lucro: '+dinheiro(luc)+'</b></p>';
+  if(p.obs) s+='<div class="muted">Obs: '+esc(p.obs)+'</div>';
+  s+='<div style="margin-top:8px">';
+  if(r>0) s+='<button class="btn green" onclick="formVenda(\''+p.id+'\')">Vender</button><button class="btn sec" onclick="morte(\''+p.id+'\')">Anotar morte</button>';
+  s+='<button class="btn sec" onclick="formPinto(\''+p.id+'\')">Editar</button><button class="btn red" onclick="apagarPinto(\''+p.id+'\')">Apagar</button></div></div>';
+  return s;
+}
+function formPinto(idp){
+  var p=idp?achaP(idp):null;
+  var opts=Object.keys(ESPECIES).map(function(k){return '<option'+((p&&p.especie===k)?' selected':'')+'>'+esc(k)+'</option>';}).join("");
+  abrir('<h2>'+(p?'Editar lote de pintinhos':'Novo lote de pintinhos')+'</h2>'+
+    '<label>Nome do lote</label><input id="pNome" value="'+esc(p?p.nome:"Pintinhos "+(db.pintos.length+1))+'">'+
+    '<div class="row"><div><label>Espécie</label><select id="pEsp">'+opts+'</select></div>'+
+    '<div><label>Raça / tipo</label><input id="pRaca" value="'+esc(p?p.raca:"")+'"></div></div>'+
+    '<div class="row"><div><label>Quantos pintinhos</label><input id="pQtd" type="number" value="'+(p?p.qtd:"")+'"></div>'+
+    '<div><label>Morreram</label><input id="pMor" type="number" value="'+(p?(p.mortes||0):0)+'"></div></div>'+
+    '<p class="muted" style="margin:12px 0 0">Coloque a data que nasceram <b>OU</b> quantos dias eles têm hoje:</p>'+
+    '<div class="row"><div><label>Data que nasceram</label><input id="pNasc" type="date" value="'+(p?p.nasc:hojeISO())+'" onchange="$(\'#pIdade\').value=difDias(this.value,hojeISO())"></div>'+
+    '<div><label>Dias de vida hoje</label><input id="pIdade" type="number" value="'+(p?idadeP(p):0)+'" oninput="$(\'#pNasc\').value=somaDias(hojeISO(),-(parseInt(this.value,10)||0))"></div></div>'+
+    '<label>Observação</label><textarea id="pObs" rows="2">'+esc(p?p.obs:"")+'</textarea>'+
+    '<button class="btn big" onclick="salvarPinto(\''+(p?p.id:"")+'\')">Salvar</button><button class="btn sec big" onclick="fechar()">Cancelar</button>');
+}
+function salvarPinto(idp){
+  var q=parseInt($("#pQtd").value,10); if(!q||q<1){ aviso("Coloque quantos pintinhos."); return; }
+  var p=idp?achaP(idp):{id:id()};
+  p.nome=$("#pNome").value||"Pintinhos"; p.especie=$("#pEsp").value; p.raca=$("#pRaca").value; p.qtd=q;
+  p.mortes=parseInt($("#pMor").value,10)||0; p.nasc=$("#pNasc").value||hojeISO(); p.obs=$("#pObs").value;
+  if(!idp) db.pintos.push(p);
+  salvar(); fechar(); tudo();
+}
+function morte(idp){
+  var p=achaP(idp);
+  abrirDlg('<h2>Quantos morreram?</h2><p class="muted">'+esc(p.nome)+'</p><input id="mQ" type="number" inputmode="numeric" value="1">'+
+    '<button class="btn red big" style="margin-top:12px" id="mOk">Salvar</button><button class="btn sec big" onclick="fecharDlg()">Cancelar</button>');
+  $("#mOk").onclick=function(){ var n=parseInt($("#mQ").value,10); if(!n||n<1){ fecharDlg(); return; } p.mortes=(+p.mortes||0)+n; fecharDlg(); salvar(); tudo(); };
+}
+function apagarPinto(idp){
+  perguntar("Apagar este lote de pintinhos? As vendas dele continuam guardadas.", function(){
+  db.pintos=db.pintos.filter(function(p){return p.id!==idp;}); salvar(); tudo(); });
+}
+
+// ---------- VENDAS ----------
+function formVenda(idp){
+  var lotes='<option value="">(nenhum lote)</option>'+db.pintos.filter(function(p){return restaP(p)>0;}).map(function(p){
+    return '<option value="'+p.id+'"'+(p.id===idp?' selected':'')+'>'+esc(p.nome)+' ('+restaP(p)+' disponíveis, '+idadeP(p)+' dias)</option>';}).join("");
+  abrir('<h2>Nova venda</h2>'+
+    '<div class="row"><div><label>O que vendeu</label><select id="vO"><option>Pintinhos</option><option>Frangos / aves adultas</option><option>Ovos</option><option>Outro</option></select></div>'+
+    '<div><label>Data</label><input id="vD" type="date" value="'+hojeISO()+'"></div></div>'+
+    '<label>De qual lote de pintinhos</label><select id="vL">'+lotes+'</select>'+
+    '<div class="row"><div><label>Quantidade</label><input id="vQ" type="number" inputmode="numeric" oninput="vTot()"></div>'+
+    '<div><label>Preço de cada (R$)</label><input id="vU" type="number" step="0.01" inputmode="decimal" oninput="vTot()"></div>'+
+    '<div><label>Valor total (R$)</label><input id="vV" type="number" step="0.01" inputmode="decimal"></div></div>'+
+    '<label>Comprador (opcional)</label><input id="vC">'+
+    '<button class="btn green big" onclick="salvarVenda()">Salvar venda</button><button class="btn sec big" onclick="fechar()">Cancelar</button>');
+}
+function vTot(){ var q=parseFloat($("#vQ").value)||0, u=parseFloat(String($("#vU").value).replace(",","."))||0; if(q&&u) $("#vV").value=(q*u).toFixed(2); }
+function salvarVenda(){
+  var q=parseInt($("#vQ").value,10)||0, v=parseFloat(String($("#vV").value).replace(",","."))||0, l=$("#vL").value;
+  if(!v){ aviso("Coloque o valor da venda."); return; }
+  if(l){ var p=achaP(l); if(q>restaP(p)){ aviso("Esse lote só tem "+restaP(p)+" pintinhos."); return; } }
+  db.vendas.push({id:id(), oque:$("#vO").value, data:$("#vD").value||hojeISO(), lote:l, qtd:q, valor:v, comprador:$("#vC").value});
+  salvar(); fechar(); tudo();
+}
+function apagarVenda(idv){ perguntar("Apagar esta venda?", function(){ db.vendas=db.vendas.filter(function(v){return v.id!==idv;}); salvar(); tudo(); }); }
+function painelLucro(f){
+  return '<div class="grid">'+
+    '<div class="card"><div class="num">'+dinheiro(f.vendas)+'</div><div class="muted">vendas (total)</div></div>'+
+    '<div class="card"><div class="num">'+dinheiro(f.dia)+'</div><div class="muted">gastos do dia a dia</div></div>'+
+    '<div class="card"><div class="num '+cor(f.lucro)+'">'+dinheiro(f.lucro)+'</div><div class="muted">LUCRO</div></div></div>';
+}
+function telaVendas(){
+  var f=fin();
+  var html='<button class="btn green big" onclick="formVenda()">+ Nova venda</button>';
+  html+=painelLucro(f);
+  html+='<div class="card"><b>Este mês:</b> vendeu '+dinheiro(f.mesVendas)+' · gastou '+dinheiro(f.mesDia)+' · <b class="'+cor(f.mesLucro)+'">lucro '+dinheiro(f.mesLucro)+'</b></div>';
+  var lista=db.vendas.slice().sort(function(a,b){return a.data<b.data?1:-1;});
+  if(lista.length){
+    html+='<div class="card"><table><tr><th>Data</th><th>O que</th><th>Qtd</th><th>Valor</th><th></th></tr>';
+    lista.forEach(function(v){ var p=v.lote?achaP(v.lote):null;
+      html+='<tr><td>'+br(v.data)+'</td><td>'+esc(v.oque)+(p?'<br><span class="muted">'+esc(p.nome)+'</span>':'')+(v.comprador?'<br><span class="muted">'+esc(v.comprador)+'</span>':'')+'</td><td>'+(v.qtd||"-")+'</td><td><b>'+dinheiro(v.valor)+'</b></td>'+
+            '<td><button class="btn red" style="padding:6px 10px" onclick="apagarVenda(\''+v.id+'\')">x</button></td></tr>'; });
+    html+='</table></div>';
+  } else html+=balao("Nenhuma venda ainda. Quando vender, anota aqui que eu faço a conta do <b>lucro</b> pra você! 💰");
+  $("#t-vendas").innerHTML=html;
+}
+
+// ---------- GASTOS ----------
+function linhasGasto(lista){
+  if(!lista.length) return '<div class="card muted">Nada anotado aqui ainda.</div>';
+  var h='<div class="card"><table><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th><th></th></tr>';
+  lista.forEach(function(g){
+    var l=g.lote?(acha(g.lote)||achaP(g.lote)):null;
+    h+='<tr><td>'+br(g.data)+'</td><td>'+esc(g.tipo)+(g.kg?'<br><span class="muted">'+esc(g.kg)+' kg</span>':'')+'</td><td>'+esc(g.desc)+(l?'<br><span class="muted">'+esc(l.nome)+'</span>':'')+'</td><td><b>'+dinheiro(g.valor)+'</b></td>'+
+       '<td><button class="btn red" style="padding:6px 10px" onclick="apagarGasto(\''+g.id+'\')">x</button></td></tr>';
+  });
+  return h+'</table></div>';
+}
+function telaGastos(){
+  var f=fin(), porTipo={};
+  db.gastos.forEach(function(g){ if(!ehInvest(g.tipo)) porTipo[g.tipo]=(porTipo[g.tipo]||0)+(+g.valor||0); });
+  var html='<button class="btn big" onclick="formGasto(false)">+ Gasto do dia a dia</button>'+
+           '<button class="btn sec big" onclick="formGasto(true)">+ Investimento (ferramenta, equipamento)</button>';
+  html+='<div class="grid"><div class="card"><div class="num">'+dinheiro(f.mesDia)+'</div><div class="muted">dia a dia este mês</div></div>'+
+        '<div class="card"><div class="num">'+dinheiro(f.racao)+'</div><div class="muted">só de ração ('+f.kg.toFixed(1).replace(".",",")+' kg)</div></div>'+
+        '<div class="card"><div class="num">'+dinheiro(f.inv)+'</div><div class="muted">investimento total</div></div></div>';
+  var tipos=Object.keys(porTipo);
+  if(tipos.length) html+='<div class="card"><h3>Dia a dia por tipo</h3>'+tipos.map(function(t){return '<span class="tag">'+esc(t)+': '+dinheiro(porTipo[t])+'</span>';}).join("")+'</div>';
+  var ord=function(a,b){return a.data<b.data?1:-1;};
+  html+='<h2 class="sub">Gastos do dia a dia — total '+dinheiro(f.dia)+'</h2>'+linhasGasto(db.gastos.filter(function(g){return !ehInvest(g.tipo);}).sort(ord));
+  html+='<h2 class="sub">Investimentos — total '+dinheiro(f.inv)+'</h2>'+linhasGasto(db.gastos.filter(function(g){return ehInvest(g.tipo);}).sort(ord));
+  $("#t-gastos").innerHTML=html;
+}
+function formGasto(inv){
+  var tipos=inv?TIPOS_INV:TIPOS_DIA;
+  var lotes='<option value="">(nenhum)</option>'+
+    db.lotes.filter(function(l){return !l.fim;}).map(function(l){return '<option value="'+l.id+'">Chocando: '+esc(l.nome)+'</option>';}).join("")+
+    db.pintos.filter(function(p){return restaP(p)>0;}).map(function(p){return '<option value="'+p.id+'">Pintinhos: '+esc(p.nome)+'</option>';}).join("");
+  abrir('<h2>'+(inv?'Novo investimento':'Novo gasto do dia a dia')+'</h2>'+
+    (inv?'<p class="muted">Coisas que você compra uma vez e usa por muito tempo: ferramentas, chocadeira, comedouro, tela, obra do galinheiro.</p>':'')+
+    '<div class="row"><div><label>Tipo</label><select id="gT" onchange="$(\'#gKgBox\').style.display=this.value===\'Ração\'?\'block\':\'none\'">'+tipos.map(function(t){return '<option>'+t+'</option>';}).join("")+'</select></div>'+
+    '<div><label>Data</label><input id="gD" type="date" value="'+hojeISO()+'"></div></div>'+
+    '<div class="row"><div><label>Valor (R$)</label><input id="gV" type="number" step="0.01" inputmode="decimal"></div>'+
+    '<div id="gKgBox" style="display:'+(inv?'none':'block')+'"><label>Quantos kg</label><input id="gK" type="number" step="0.1"></div></div>'+
+    '<label>Descrição</label><input id="gDe" placeholder="'+(inv?'ex: bebedouro automático':'ex: saco de ração inicial')+'">'+
+    (inv?'<select id="gL" style="display:none"><option value=""></option></select>':'<label>Ligar a um lote (opcional)</label><select id="gL">'+lotes+'</select>')+
+    '<button class="btn big" onclick="salvarGasto()">Salvar</button><button class="btn sec big" onclick="fechar()">Cancelar</button>');
+}
+function salvarGasto(){
+  var v=parseFloat(String($("#gV").value).replace(",","."));
+  if(!v){ aviso("Coloque o valor."); return; }
+  var t=$("#gT").value;
+  db.gastos.push({id:id(), tipo:t, data:$("#gD").value||hojeISO(), valor:v, kg:t==="Ração"?($("#gK").value||""):"", desc:$("#gDe").value, lote:$("#gL").value});
+  salvar(); fechar(); tudo();
+}
+function apagarGasto(idg){ perguntar("Apagar este gasto?", function(){ db.gastos=db.gastos.filter(function(g){return g.id!==idg;}); salvar(); tudo(); }); }
+
+// ---------- RESUMO ----------
+function telaMais(){
+  var fl=db.lotes.filter(function(l){return l.fim;}), ov=0, nasc=0, f=fin();
+  fl.forEach(function(l){ ov+=+l.qtd||0; nasc+=+l.nascidos||0; });
+  var falta = f.final<0 ? '<p>Ainda falta <b class="neg">'+dinheiro(-f.final)+'</b> de lucro para pagar o que você investiu.</p>' : '<p><b class="pos">O investimento já se pagou!</b> Sobrou '+dinheiro(f.final)+'.</p>';
+  $("#t-mais").innerHTML =
+    '<div class="card"><h2>💰 Dinheiro</h2><table>'+
+    '<tr><td>Vendas</td><td><b>'+dinheiro(f.vendas)+'</b></td></tr>'+
+    '<tr><td>(−) Gastos do dia a dia</td><td>'+dinheiro(f.dia)+'</td></tr>'+
+    '<tr><td><b>= Lucro</b></td><td><b class="'+cor(f.lucro)+'">'+dinheiro(f.lucro)+'</b></td></tr>'+
+    '<tr><td>(−) Investimentos</td><td>'+dinheiro(f.inv)+'</td></tr>'+
+    '<tr><td><b>= Resultado final</b></td><td><b class="'+cor(f.final)+'">'+dinheiro(f.final)+'</b></td></tr></table>'+falta+'</div>'+
+    '<div class="card"><h2>🐣 Chocadeira</h2><p>Ninhadas finalizadas: <b>'+fl.length+'</b><br>Ovos colocados: <b>'+ov+'</b> · Nasceram: <b>'+nasc+'</b> ('+(ov?Math.round(nasc/ov*100):0)+'%)</p></div>'+
+    '<div class="card"><h2>Tempo de incubação</h2><table>'+Object.keys(ESPECIES).filter(function(k){return k!=="Outro";}).map(function(k){var e=ESPECIES[k];return '<tr><td>'+esc(k)+'</td><td><b>'+e.dias+' dias</b></td><td class="muted">ovoscopia dia '+e.ovo[0]+' e '+e.ovo[1]+'</td></tr>';}).join("")+
+    '</table><p class="muted">Rolagem: liga no dia '+DIA_LIGA_ROLAGEM+' e para '+DIAS_ANTES_PARAR+' dias antes de nascer. Você pode mudar os dias em cada lote.</p></div>'+
+    '<div class="card"><h2>Backup</h2><p class="muted">Os dados ficam guardados só neste tablet. De vez em quando, toque em "Gerar backup", copie o texto e mande para você mesmo (WhatsApp, e-mail).</p>'+
+    '<button class="btn" onclick="$(\'#bk\').value=JSON.stringify(db);$(\'#bk\').select()">Gerar backup</button>'+
+    '<button class="btn sec" onclick="restaurar()">Restaurar do texto</button>'+
+    '<textarea id="bk" rows="5" placeholder="O texto do backup aparece aqui. Para restaurar, cole aqui e toque em Restaurar."></textarea></div>';
+}
+function restaurar(){
+  try{ var d=JSON.parse($("#bk").value); if(!d.lotes) throw 1; if(!d.pintos) d.pintos=[]; if(!d.vendas) d.vendas=[];
+    perguntarR("Isso troca todos os dados atuais pelos do backup. Continuar?", function(){ db=d; salvar(); tudo(); aviso("Restaurado!"); });
+  }catch(e){ aviso("Texto de backup inválido."); }
+}
+
+
+// Janelinhas próprias (alguns navegadores e leitores bloqueiam confirm/alert do sistema)
+function abrirDlg(h){ $("#dlgBox").innerHTML=h; $("#dlg").style.display="flex"; }
+function fecharDlg(){ $("#dlg").style.display="none"; }
+function aviso(msg){ abrirDlg('<div class="mascote" style="margin:0">'+mascote(70)+'<div class="balao" style="margin-bottom:10px">'+msg+'</div></div><button class="btn big" onclick="fecharDlg()">OK</button>'); }
+function perguntarR(msg, fn){ perguntar(msg, fn); $("#dlgSim").textContent="Sim, restaurar"; }
+function perguntar(msg, fn){
+  abrirDlg('<div class="mascote" style="margin:0">'+mascote(70,false)+'<div class="balao" style="margin-bottom:10px">'+msg+'</div></div>'+
+    '<button class="btn red big" id="dlgSim">Sim, apagar</button><button class="btn sec big" onclick="fecharDlg()">Não</button>');
+  $("#dlgSim").onclick=function(){ fecharDlg(); fn(); };
+}
+// ---------- geral ----------
+function abrir(h){ $("#modalBox").innerHTML=h; $("#modal").style.display="flex"; window.scrollTo(0,0); }
+function fechar(){ $("#modal").style.display="none"; }
+function tudo(){
+  $("#logo").innerHTML = mascote(58);
+  $("#hojeTxt").textContent = semana(hojeISO())+", "+br(hojeISO());
+  telaHoje(); telaLotes(); telaPintos(); telaVendas(); telaGastos(); telaMais();
+}
+var botoes = document.querySelectorAll("nav button");
+for(var i=0;i<botoes.length;i++){
+  botoes[i].onclick = function(){
+    for(var j=0;j<botoes.length;j++){ botoes[j].className=""; $("#t-"+botoes[j].getAttribute("data-t")).className="hidden"; }
+    this.className="on"; $("#t-"+this.getAttribute("data-t")).className="";
+    window.scrollTo(0,0);
+  };
+}
+carregar(); tudo();
+</script>
+</body>
+</html>
