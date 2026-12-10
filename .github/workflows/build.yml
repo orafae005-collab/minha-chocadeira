@@ -2,6 +2,8 @@ name: Gerar APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,7 +18,25 @@ jobs:
           gradle-version: '8.7'
       - name: Montar APK
         run: gradle assembleDebug --no-daemon
+      - name: Montar instalador do TWRP
+        run: |
+          mkdir -p saida instalador/system/app/MinhaChocadeira
+          cp app/build/outputs/apk/debug/app-debug.apk saida/MinhaChocadeira.apk
+          cp saida/MinhaChocadeira.apk instalador/system/app/MinhaChocadeira/MinhaChocadeira.apk
+          cd instalador && zip -r ../saida/chocadeira-sistema.zip META-INF system
       - uses: actions/upload-artifact@v4
         with:
-          name: MinhaChocadeira-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: MinhaChocadeira
+          path: saida/*
+      - name: Publicar para download
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Minha Chocadeira v${{ github.run_number }}
+          body: |
+            **MinhaChocadeira.apk** - instalar normal no tablet.
+            **chocadeira-sistema.zip** - instalar pelo TWRP (fica dentro do sistema).
+          files: |
+            saida/MinhaChocadeira.apk
+            saida/chocadeira-sistema.zip
