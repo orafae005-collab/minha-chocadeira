@@ -16,7 +16,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Preparar chave fixa (se configurada)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/chave.jks; echo "Usando chave fixa"; else echo "Sem chave fixa: usando chave temporaria"; fi
       - name: Montar APK
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: gradle assembleDebug --no-daemon
       - name: Montar instalador do TWRP
         run: |

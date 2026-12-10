@@ -8,11 +8,25 @@ android {
         applicationId "br.sitio.chocadeira"
         minSdk 21
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
+    }
+    // Se existir a chave fixa (vinda dos "Secrets" do GitHub), assina com ela.
+    // Assim as versões novas instalam por cima sem apagar os dados.
+    def chave = file('chave.jks')
+    if (chave.exists()) {
+        signingConfigs {
+            fixa {
+                storeFile chave
+                storePassword System.getenv('KEYSTORE_PASS')
+                keyAlias System.getenv('KEY_ALIAS') ?: 'chocadeira'
+                keyPassword System.getenv('KEYSTORE_PASS')
+            }
+        }
     }
     buildTypes {
         release { minifyEnabled false }
+        debug { if (chave.exists()) signingConfig signingConfigs.fixa }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
