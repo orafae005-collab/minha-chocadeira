@@ -122,8 +122,15 @@ var TIPOS_DIA = ["Ração","Energia","Ovos comprados","Pintinhos comprados","Rem
 var TIPOS_INV = ["Ferramenta","Equipamento / chocadeira","Construção / galinheiro","Outro investimento"];
 function ehInvest(t){ return TIPOS_INV.indexOf(t)>=0; }
 
+var ARQ = !!window.Android;   // rodando no app Android (grava na pasta do tablet)
 function carregar(){
-  try{ var s = localStorage.getItem(CHAVE); if(s){ db = JSON.parse(s); } }catch(e){}
+  var a=null, b=null;
+  try{ var s = localStorage.getItem(CHAVE); if(s){ a = JSON.parse(s); } }catch(e){}
+  if(ARQ){ try{ var t = Android.ler(); if(t){ b = JSON.parse(t); } }catch(e){} }
+  // usa o que foi salvo por último (app ou pasta do tablet)
+  if(b && (!a || (b.salvoEm||0) >= (a.salvoEm||0))) db = b; else if(a) db = a;
+  // se tem dados mas a pasta ainda não tem, grava lá agora
+  if(ARQ && a && !b && (a.lotes||a.pintos||a.vendas||a.gastos)){ try{ Android.salvar(JSON.stringify(a)); }catch(e){} }
   if(!db.lotes) db.lotes=[]; if(!db.gastos) db.gastos=[]; if(!db.pintos) db.pintos=[]; if(!db.vendas) db.vendas=[];
 }
 function fin(){
@@ -137,7 +144,18 @@ function fin(){
 }
 function cor(v){ return v>=0?"pos":"neg"; }
 function salvar(){
-  try{ localStorage.setItem(CHAVE, JSON.stringify(db)); }catch(e){ aviso("Não consegui salvar. Faça um backup na aba Mais."); }
+  db.salvoEm = Date.now();
+  var txt = JSON.stringify(db), ok=false;
+  try{ localStorage.setItem(CHAVE, txt); ok=true; }catch(e){}
+  if(ARQ){ try{ if(Android.salvar(txt)) ok=true; else if(!avisouPasta){ avisouPasta=true; aviso("⚠️ Não consegui gravar na pasta do tablet. Os dados estão no app, mas se apagar o app eles somem. Libere a permissão de <b>Armazenamento</b> nas Configurações do tablet."); } }catch(e){} }
+  if(!ok) aviso("Não consegui salvar. Faça um backup na aba Resumo.");
+}
+var avisouPasta=false;
+function statusSalvo(){
+  if(!ARQ) return '<p class="muted">Aberto fora do app: os dados ficam só neste navegador.</p>';
+  var pode=false; try{ pode=Android.podeSalvar(); }catch(e){}
+  return pode ? '<p>✅ <b>Salvamento automático ligado.</b> Tudo fica gravado na pasta <b>MinhaChocadeira</b> do tablet, com uma cópia de cada dia (últimos 30 dias). Se apagar o app e instalar de novo, os dados voltam sozinhos.</p>'
+              : '<p class="neg">⚠️ <b>Salvamento na pasta desligado.</b> Vá em Configurações → Apps → Minha Chocadeira → Permissões e ligue <b>Armazenamento</b>.</p>';
 }
 function id(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function hojeISO(){ var d=new Date(); return iso(d); }
@@ -596,7 +614,7 @@ function telaMais(){
     '<div class="card"><h2>🐣 Chocadeira</h2><p>Ninhadas finalizadas: <b>'+fl.length+'</b><br>Ovos colocados: <b>'+ov+'</b> · Nasceram: <b>'+nasc+'</b> ('+(ov?Math.round(nasc/ov*100):0)+'%)</p></div>'+
     '<div class="card"><h2>Tempo de incubação</h2><table>'+Object.keys(ESPECIES).filter(function(k){return k!=="Outro";}).map(function(k){var e=ESPECIES[k];return '<tr><td>'+esc(k)+'</td><td><b>'+e.dias+' dias</b></td><td class="muted">ovoscopia dia '+e.ovo[0]+' e '+e.ovo[1]+'</td></tr>';}).join("")+
     '</table><p class="muted">Rolagem: liga no dia '+DIA_LIGA_ROLAGEM+' e para '+DIAS_ANTES_PARAR+' dias antes de nascer. Você pode mudar os dias em cada lote.</p></div>'+
-    '<div class="card"><h2>Backup</h2><p class="muted">Os dados ficam guardados só neste tablet. De vez em quando, toque em "Gerar backup", copie o texto e mande para você mesmo (WhatsApp, e-mail).</p>'+
+    '<div class="card"><h2>💾 Salvamento</h2>'+statusSalvo()+'<p class="muted">Pra ter uma cópia fora do tablet também: toque em "Gerar backup", copie o texto e mande pra você mesmo (WhatsApp, e-mail).</p>'+
     '<button class="btn" onclick="$(\'#bk\').value=JSON.stringify(db);$(\'#bk\').select()">Gerar backup</button>'+
     '<button class="btn sec" onclick="restaurar()">Restaurar do texto</button>'+
     '<textarea id="bk" rows="5" placeholder="O texto do backup aparece aqui. Para restaurar, cole aqui e toque em Restaurar."></textarea></div>';

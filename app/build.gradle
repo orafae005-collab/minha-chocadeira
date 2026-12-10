@@ -8,8 +8,8 @@ android {
         applicationId "br.sitio.chocadeira"
         minSdk 21
         targetSdk 34
-        versionCode 3
-        versionName "1.2"
+        versionCode 4
+        versionName "1.3"
     }
     // Se existir a chave fixa (vinda dos "Secrets" do GitHub), assina com ela.
     // Assim as versões novas instalam por cima sem apagar os dados.
