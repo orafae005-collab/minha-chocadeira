@@ -221,7 +221,7 @@ function telaHoje(){
   prox.sort(function(a,b){return a.d-b.d;});
   var html = "", fala;
   var nascendo=ativos.filter(function(l){return jaNasceram(l)>0;});
-  if(nascendo.length) fala=saudacao()+"! 🐣 Está nascendo! Já nasceram <b>"+jaNasceram(nascendo[0])+"</b> no "+esc(nascendo[0].nome)+". Vai anotando no botão <b>Nasceu!</b>";
+  if(nascendo.length) fala=saudacao()+"! 🐣 Está nascendo! Já nasceram <b>"+jaNasceram(nascendo[0])+"</b> no "+esc(nascendo[0].nome)+" — "+pctTxt(nascendo[0],jaNasceram(nascendo[0]))+". Vai anotando no botão <b>Nasceu!</b>";
   else if(atras.length) fala=saudacao()+"! Opa, tem <b>"+atras.length+" coisa(s) atrasada(s)</b>. Bora resolver?";
   else if(hoje.length) fala=saudacao()+"! Hoje tem <b>"+hoje[0].e.nome.toLowerCase()+"</b> no "+esc(hoje[0].l.nome)+(hoje.length>1?" e mais "+(hoje.length-1)+" tarefa(s)":"")+".";
   else if(ativos.length && prox.length) fala=saudacao()+"! Tudo em dia por aqui. 😊 Próxima tarefa: <b>"+prox[0].e.nome.toLowerCase()+"</b> "+(prox[0].d===1?"amanhã":"em "+prox[0].d+" dias")+".";
@@ -287,13 +287,13 @@ function cartaoLote(l){
     s += '</ul>';
   } else {
     var nasc = +l.nascidos||0, qtd = +l.qtd||0;
-    s += '<p><b>Finalizado em '+br(l.fim)+'</b> · Nasceram <b>'+nasc+'</b> de '+qtd+' ('+(qtd?Math.round(nasc/qtd*100):0)+'%)</p>';
+    s += '<p><b>Finalizado em '+br(l.fim)+'</b> · Nasceram <b>'+nasc+'</b> de '+qtd+' — '+pctTxt(l,nasc)+'</p>'+barraVerde(l,nasc);
   }
   if(l.ovos && l.ovos.length){
     s += '<div class="muted">Ovoscopias: '+l.ovos.map(function(o){return br(o.data)+': '+o.ferteis+' férteis, '+o.claros+' claros, '+o.mortos+' parados';}).join(" | ")+'</div>';
   }
   if(!l.fim && jaNasceram(l)){
-    s += '<div class="tarefa" style="border-left-color:#5a8a3a;background:#eef6e6"><b>🐣 Já nasceram '+jaNasceram(l)+' de '+(+l.qtd||0)+'</b><br><span class="muted">'+
+    s += '<div class="tarefa" style="border-left-color:#5a8a3a;background:#eef6e6"><b>🐣 Já nasceram '+jaNasceram(l)+' de '+(+l.qtd||0)+'</b> — '+pctTxt(l,jaNasceram(l))+barraVerde(l,jaNasceram(l))+'<span class="muted">'+
          l.parciais.map(function(x){return '+'+x.n+' em '+br(x.data)+(x.hora?' às '+x.hora:'');}).join(' · ')+'</span>'+
          '<br><button class="btn sec" style="padding:6px 10px;font-size:14px" onclick="desfazNasceu(\''+l.id+'\')">Desfazer o último</button></div>';
   }
@@ -378,6 +378,14 @@ function formFim(idl){
     '<label><input id="nCria" type="checkbox" checked style="width:auto"> Criar um lote de pintinhos com os que nasceram</label>'+
     '<button class="btn green big" onclick="salvarFim(\''+idl+'\')">Finalizar</button><button class="btn sec big" onclick="fechar()">Cancelar</button>');
 }
+function pctTxt(l,n){
+  var qtd=+l.qtd||0, fic=qtd-(+l.removidos||0), p=qtd?Math.round(n/qtd*100):0;
+  var t='<b>'+p+'%</b> dos '+qtd+' ovos';
+  if(l.removidos && fic>0) t+=' · <b>'+Math.round(n/fic*100)+'%</b> dos '+fic+' férteis';
+  return t;
+}
+function barraVerde(l,n){ var qtd=+l.qtd||0, p=qtd?Math.min(100,n/qtd*100):0;
+  return '<div class="bar" style="background:#e3efd8"><i style="width:'+p+'%;background-color:#5a8a3a"></i></div>'; }
 function jaNasceram(l){ var t=0; (l.parciais||[]).forEach(function(x){ t+= +x.n||0; }); return t; }
 function formNasceu(idl){
   var l=acha(idl);
@@ -394,7 +402,7 @@ function salvarNasceu(idl){
   if(!l.parciais) l.parciais=[];
   l.parciais.push({data:hojeISO(), hora:(h<10?"0":"")+h+":"+(m<10?"0":"")+m, n:n});
   salvar(); fechar(); tudo();
-  aviso("Oba! Mais <b>"+n+"</b> pintinho(s)! 🐣 Já são <b>"+jaNasceram(l)+"</b> no "+esc(l.nome)+". Quando acabar de nascer, toque em <b>Finalizar ninhada</b>.");
+  aviso("Oba! Mais <b>"+n+"</b> pintinho(s)! 🐣 Já são <b>"+jaNasceram(l)+"</b> no "+esc(l.nome)+" ("+pctTxt(l,jaNasceram(l))+"). Quando acabar de nascer, toque em <b>Finalizar ninhada</b>.");
 }
 function desfazNasceu(idl){
   var l=acha(idl); if(!l.parciais||!l.parciais.length) return;
